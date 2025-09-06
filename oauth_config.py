@@ -77,7 +77,7 @@ def create_oauth_blueprints(app):
     @apple_bp.route("/apple")
     def apple_login():
         flash("Apple Sign-In is coming soon! Please use email/password login for now.", "info")
-        return redirect(url_for('login'))
+        return redirect('/')
     
     # Register blueprints only if they exist
     if google_bp:
@@ -98,13 +98,13 @@ def setup_oauth_handlers(google_bp, microsoft_bp, apple_bp):
         def google_logged_in(blueprint, token):
             if not token:
                 flash("Failed to log in with Google.", "error")
-                return redirect(url_for('login'))
+                return redirect('/')
             
             try:
                 resp = blueprint.session.get("/oauth2/v1/userinfo")
                 if not resp.ok:
                     flash("Failed to fetch user info from Google.", "error")
-                    return redirect(url_for('login'))
+                    return redirect('/')
                 
                 google_info = resp.json()
                 create_or_update_user(
@@ -115,23 +115,23 @@ def setup_oauth_handlers(google_bp, microsoft_bp, apple_bp):
                     last_name=google_info.get("family_name"),
                     profile_image_url=google_info.get("picture")
                 )
-                return redirect(url_for('invitation'))
+                return redirect('/')
             except Exception as e:
                 flash(f"Google login error: {str(e)}", "error")
-                return redirect(url_for('login'))
+                return redirect('/')
     
     if microsoft_bp:
         @oauth_authorized.connect_via(microsoft_bp)
         def microsoft_logged_in(blueprint, token):
             if not token:
                 flash("Failed to log in with Microsoft.", "error")
-                return redirect(url_for('login'))
+                return redirect('/')
             
             try:
                 resp = blueprint.session.get("/v1.0/me")
                 if not resp.ok:
                     flash("Failed to fetch user info from Microsoft.", "error")
-                    return redirect(url_for('login'))
+                    return redirect('/')
                 
                 microsoft_info = resp.json()
                 create_or_update_user(
@@ -142,10 +142,10 @@ def setup_oauth_handlers(google_bp, microsoft_bp, apple_bp):
                     last_name=microsoft_info.get("surname"),
                     profile_image_url=None  # Microsoft Graph doesn't provide profile pic in basic scope
                 )
-                return redirect(url_for('invitation'))
+                return redirect('/')
             except Exception as e:
                 flash(f"Microsoft login error: {str(e)}", "error")
-                return redirect(url_for('login'))
+                return redirect('/')
 
 def create_or_update_user(provider, provider_user_id, email, first_name=None, last_name=None, profile_image_url=None):
     """Create or update user from OAuth provider data"""

@@ -31,7 +31,7 @@ db.init_app(app)
 # Configure Flask-Login
 login_manager = LoginManager()
 login_manager.init_app(app)
-login_manager.login_view = 'login'  # type: ignore
+login_manager.login_view = 'google.login'  # type: ignore
 login_manager.login_message = 'Please log in to access this page.'
 login_manager.login_message_category = 'info'
 
@@ -54,14 +54,20 @@ if microsoft_bp:
 
 # Initialize models with database
 from models import init_models
-User, Watchlist = init_models(db)
+User, Watchlist, StockScreening, SubscriptionRequest = init_models(db)
 
 # Set models in the models module for other imports
 import models
 models.User = User
 models.Watchlist = Watchlist
+models.StockScreening = StockScreening
+models.SubscriptionRequest = SubscriptionRequest
 
-# Import routes after app creation to avoid circular imports
+# Register admin blueprint
+from admin_routes import admin_bp
+app.register_blueprint(admin_bp)
+
+# Import routes after app creation to avoid circular imports  
 from routes import *
 
 # Create database tables
